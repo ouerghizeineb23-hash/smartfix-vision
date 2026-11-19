@@ -50,7 +50,7 @@ class StatModel:
         return float(np.partition(flat, -k)[-k:].mean())
 
     # ---------- thresholds (on validation normals only) ----------
-    def calibrate(self, val: np.ndarray, image_pct: float = 99.0,
+    def calibrate(self, val: np.ndarray, image_pct: float = 95.0,
                   pixel_pct: float = 99.9) -> None:
         """image_pct: percentile of the val image scores -> about (100 - pct) %
         false alarms on normal parts. pixel_pct: same idea for pixels."""

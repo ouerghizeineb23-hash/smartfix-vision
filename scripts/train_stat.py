@@ -18,7 +18,7 @@ from smartfix.stat_model import StatModel  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--category", default=CATEGORY)
-    ap.add_argument("--image-pct", type=float, default=99.0)
+    ap.add_argument("--image-pct", type=float, default=95.0)
     ap.add_argument("--pixel-pct", type=float, default=99.9)
     args = ap.parse_args()
 

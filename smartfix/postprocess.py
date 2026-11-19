@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 
-def clean_mask(mask: np.ndarray, kernel_size: int = 5, min_area: int = 30) -> np.ndarray:
+def clean_mask(mask: np.ndarray, kernel_size: int = 5, min_area: int = 100) -> np.ndarray:
     """Morphological OPEN (removes specks) then CLOSE (fills holes), then drop
     connected components smaller than min_area pixels."""
     m = mask.astype(np.uint8)
@@ -38,15 +38,18 @@ def draw_contours(image_bgr: np.ndarray, contours: list, mask_size: int,
     return out
 
 
-def object_mask_from_mean(mean_img: np.ndarray, thresh: float = 0.08) -> np.ndarray:
-    """Rough mask of the part itself from the mean normal image (part brighter
-    than the dark MVTec background). Used so % is relative to the part."""
-    gray = mean_img.max(axis=2)
-    m = (gray > thresh).astype(np.uint8)
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
-    return m.astype(bool)
-
+def object_mask_from_mean(mean_img: np.ndarray) -> np.ndarray:
+    """Mask of the part from the mean normal image. For `bottle` the part is
+    DARKER than the white background -> Otsu threshold, inverted, then keep the
+    largest component and fill it."""
+    gray = (mean_img.mean(axis=2) * 255).astype(np.uint8)
+    _, m = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    filled = np.zeros_like(m)
+    if contours:
+        biggest = max(contours, key=cv2.contourArea)
+        cv2.drawContours(filled, [biggest], -1, 1, thickness=cv2.FILLED)
+    return filled.astype(bool)
 
 def defect_percentage(mask: np.ndarray, object_mask: np.ndarray | None = None) -> float:
     if object_mask is None or object_mask.sum() == 0:

@@ -26,7 +26,7 @@ def model_path(category: str = CATEGORY) -> Path:
 class Inspector:
     model: StatModel
     object_mask: np.ndarray | None = None
-    min_area: int = 30
+    min_area: int = 100
 
     @classmethod
     def load(cls, category: str = CATEGORY) -> "Inspector":

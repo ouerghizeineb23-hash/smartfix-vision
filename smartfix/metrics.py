@@ -1,7 +1,4 @@
 """Q4 - Evaluation metrics and figures."""
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from sklearn.metrics import (accuracy_score, f1_score, precision_score,  # noqa: E402
