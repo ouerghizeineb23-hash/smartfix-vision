@@ -1,0 +1,13 @@
+,Méthode B (ResNet18 + plus proche voisin)
+image_auroc,1.0
+accuracy,0.9879518072289156
+precision,0.984375
+recall,1.0
+f1,0.9921259842519685
+false_alarms,1.0
+missed_defects,0.0
+pixel_auroc,0.9821595118336796
+mean_iou,0.3930631953343729
+ms_per_image,104.37352530565674
+image_threshold,1.621396255493164
+pixel_threshold,1.5748575925827026

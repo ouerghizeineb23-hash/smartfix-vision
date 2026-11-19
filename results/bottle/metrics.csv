@@ -1,4 +1,4 @@
-,Méthode A
+,Méthode A (référence statistique)
 image_auroc,0.9801587301587302
 accuracy,0.927710843373494
 precision,1.0
@@ -8,6 +8,6 @@ false_alarms,0.0
 missed_defects,6.0
 pixel_auroc,0.9365170922467877
 mean_iou,0.32860308794882015
-ms_per_image,10.309043370540737
+ms_per_image,9.189474702173149
 image_threshold,2.7908945441246007
 pixel_threshold,2.568441152572632

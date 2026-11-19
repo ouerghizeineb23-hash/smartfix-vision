@@ -1,9 +1,12 @@
-"""Evaluate Method A on the test set: metrics table + figures for the report.
+"""Evaluate a method on the test set: metrics table + figures for the report.
 
-Run: python scripts/evaluate.py
-Outputs in results/<category>/ : metrics.csv, per_image.csv, roc.png,
-threshold_study.png, score_histogram.png, gallery_success.png, gallery_failures.png
+Run: python scripts/evaluate.py [--method stat|deep]
+Outputs in results/<category>/ (Method A) or results/<category>/deep/ (Method B):
+metrics.csv, per_image.csv, per_type.csv, roc.png, threshold_study.png,
+score_histogram.png, gallery_success.png, gallery_failures.png
+When both methods have been evaluated: results/<category>/comparison.csv
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -17,11 +20,20 @@ import pandas as pd  # noqa: E402
 from smartfix import metrics as M  # noqa: E402
 from smartfix.config import CATEGORY, RESULTS_DIR  # noqa: E402
 from smartfix.data import load_test  # noqa: E402
-from smartfix.pipeline import Inspector  # noqa: E402
+from smartfix.pipeline import METHODS, Inspector  # noqa: E402
+
+
+def out_dir(method: str) -> Path:
+    base = RESULTS_DIR / CATEGORY
+    return base if method == "stat" else base / method
 
 
 def main():
-    insp = Inspector.load()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--method", choices=list(METHODS), default="stat")
+    args = ap.parse_args()
+
+    insp = Inspector.load(method=args.method)
     model = insp.model
     images, labels, gt, types, paths = load_test()
     print(f"Test set: {len(images)} images ({(labels == 0).sum()} good, "
@@ -48,9 +60,9 @@ def main():
     res["image_threshold"] = model.image_threshold
     res["pixel_threshold"] = model.pixel_threshold
 
-    out = RESULTS_DIR / CATEGORY
+    out = out_dir(args.method)
     out.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([res]).T.rename(columns={0: "Méthode A"}).to_csv(out / "metrics.csv")
+    pd.DataFrame([res]).T.rename(columns={0: METHODS[args.method]}).to_csv(out / "metrics.csv")
 
     pred = (scores > model.image_threshold).astype(int)
     per = pd.DataFrame({
@@ -83,11 +95,19 @@ def main():
                            [f"{types[i]} | score {scores[i]:.2f}" for i in idx],
                            out / f"{name}.png", vmax)
 
-    print("\n=== Results (Method A) ===")
+    print(f"\n=== Results ({METHODS[args.method]}) ===")
     for k, v in res.items():
         print(f"{k:>16}: {v:.3f}" if isinstance(v, float) else f"{k:>16}: {v}")
     print("\nPer defect type:\n", by_type.to_string())
     print(f"\nFigures and tables saved to {out}")
+
+    # Comparison table A vs B (once both methods have been evaluated)
+    tables = [pd.read_csv(out_dir(m) / "metrics.csv", index_col=0)
+              for m in METHODS if (out_dir(m) / "metrics.csv").exists()]
+    if len(tables) == 2:
+        comp = pd.concat(tables, axis=1)
+        comp.to_csv(RESULTS_DIR / CATEGORY / "comparison.csv")
+        print("\n=== Comparison ===\n", comp.round(3).to_string())
 
 
 if __name__ == "__main__":

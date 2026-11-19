@@ -15,14 +15,14 @@ import streamlit as st  # noqa: E402
 
 from smartfix import history  # noqa: E402
 from smartfix.config import CATEGORY, DATA_DIR  # noqa: E402
-from smartfix.pipeline import Inspector  # noqa: E402
+from smartfix.pipeline import METHODS, Inspector, model_path  # noqa: E402
 
 st.set_page_config(page_title="SmartFix Vision", page_icon="🔍", layout="wide")
 
 
 @st.cache_resource
-def get_inspector():
-    return Inspector.load()
+def get_inspector(method: str):
+    return Inspector.load(method=method)
 
 
 def bgr_to_rgb(img):
@@ -37,10 +37,12 @@ def test_examples():
 # ---------------- sidebar ----------------
 st.sidebar.title("🔍 SmartFix Vision")
 page = st.sidebar.radio("Navigation", ["Inspection", "Historique & statistiques"])
-st.sidebar.caption(f"Catégorie : **{CATEGORY}** · Méthode A (référence statistique)")
+available = [m for m in METHODS if model_path(CATEGORY, m).exists()] or ["stat"]
+method = st.sidebar.selectbox("Méthode", available, format_func=METHODS.get)
+st.sidebar.caption(f"Catégorie : **{CATEGORY}**")
 
 try:
-    inspector = get_inspector()
+    inspector = get_inspector(method)
 except FileNotFoundError as e:
     st.error(f"Modèle introuvable. Lancez d'abord l'entraînement.\n\n{e}")
     st.stop()
@@ -72,9 +74,9 @@ if page == "Inspection":
         st.stop()
 
     r = inspector.inspect_part(image_bgr)
-    key = (name, round(r["score"], 6))
+    key = (name, method, round(r["score"], 6))
     if st.session_state.get("last_saved") != key:   # avoid duplicates on rerun
-        history.add(name, r)
+        history.add(name, r, method)
         st.session_state["last_saved"] = key
 
     if r["is_defect"]:

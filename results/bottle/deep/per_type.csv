@@ -1,0 +1,5 @@
+type,n,correct,mean_iou
+broken_large,20.0,20.0,0.45087283724106325
+broken_small,22.0,22.0,0.30294109159412
+contamination,21.0,21.0,0.43242002600826607
+good,20.0,19.0,

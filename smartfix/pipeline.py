@@ -18,26 +18,40 @@ from .stat_model import StatModel
 OK, KO = "conforme", "anomalie détectée"
 
 
-def model_path(category: str = CATEGORY) -> Path:
-    return MODELS_DIR / f"{category}_stat.npz"
+METHODS = {
+    "stat": "Méthode A (référence statistique)",
+    "deep": "Méthode B (ResNet18 + plus proche voisin)",
+}
+
+
+def model_path(category: str = CATEGORY, method: str = "stat") -> Path:
+    ext = "npz" if method == "stat" else "pt"
+    return MODELS_DIR / f"{category}_{method}.{ext}"
+
+
+def load_model(category: str = CATEGORY, method: str = "stat"):
+    path = model_path(category, method)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} missing - run: python scripts/train_{method}.py")
+    if method == "stat":
+        return StatModel.load(path)
+    from .deep_model import DeepModel   # imported only when needed (torch is slow to load)
+    return DeepModel.load(path)
 
 
 @dataclass
 class Inspector:
-    model: StatModel
+    model: object                      # StatModel or DeepModel (same interface)
     object_mask: np.ndarray | None = None
     min_area: int = 100
 
     @classmethod
-    def load(cls, category: str = CATEGORY) -> "Inspector":
-        path = model_path(category)
-        if not path.exists():
-            raise FileNotFoundError(
-                f"{path} missing - run: python scripts/train_stat.py")
-        return cls.from_model(StatModel.load(path))
+    def load(cls, category: str = CATEGORY, method: str = "stat") -> "Inspector":
+        return cls.from_model(load_model(category, method))
 
     @classmethod
-    def from_model(cls, model: StatModel) -> "Inspector":
+    def from_model(cls, model) -> "Inspector":
         obj = pp.object_mask_from_mean(model.mean)
         if not 0.05 < obj.mean() < 0.95:   # mask not meaningful -> whole image
             obj = None

@@ -14,16 +14,21 @@ def _conn():
     c.execute("""CREATE TABLE IF NOT EXISTS inspections (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         timestamp TEXT, filename TEXT, verdict TEXT,
-        score REAL, defect_pct REAL, n_zones INTEGER, time_ms REAL)""")
+        score REAL, defect_pct REAL, n_zones INTEGER, time_ms REAL,
+        method TEXT)""")
+    cols = [row[1] for row in c.execute("PRAGMA table_info(inspections)")]
+    if "method" not in cols:   # database created before Method B existed
+        c.execute("ALTER TABLE inspections ADD COLUMN method TEXT DEFAULT 'stat'")
     return c
 
 
-def add(filename: str, r: dict) -> None:
+def add(filename: str, r: dict, method: str = "stat") -> None:
     with _conn() as c:
         c.execute("INSERT INTO inspections (timestamp, filename, verdict, score, "
-                  "defect_pct, n_zones, time_ms) VALUES (?,?,?,?,?,?,?)",
+                  "defect_pct, n_zones, time_ms, method) VALUES (?,?,?,?,?,?,?,?)",
                   (datetime.now().isoformat(timespec="seconds"), filename,
-                   r["verdict"], r["score"], r["defect_pct"], r["n_zones"], r["time_ms"]))
+                   r["verdict"], r["score"], r["defect_pct"], r["n_zones"], r["time_ms"],
+                   method))
 
 
 def load() -> pd.DataFrame:
