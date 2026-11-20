@@ -51,13 +51,18 @@ class StatModel:
 
     # ---------- thresholds (on validation normals only) ----------
     def calibrate(self, val: np.ndarray, image_pct: float = 95.0,
-                  pixel_pct: float = 99.9) -> None:
+                  pixel_pct: float | None = None) -> None:
         """image_pct: percentile of the val image scores -> about (100 - pct) %
-        false alarms on normal parts. pixel_pct: same idea for pixels."""
+        false alarms on normal parts.
+        pixel_pct: None (default) -> lowest threshold leaving a red zone on at
+        most 5 % of normal val images (postprocess.pixel_threshold_from_val);
+        a number -> plain percentile of the val pixels."""
+        from .postprocess import pixel_threshold_from_val
         maps = self.anomaly_maps(val)
         scores = [self.image_score(m) for m in maps]
         self.image_threshold = float(np.percentile(scores, image_pct))
-        self.pixel_threshold = float(np.percentile(maps, pixel_pct))
+        self.pixel_threshold = (pixel_threshold_from_val(maps) if pixel_pct is None
+                                else float(np.percentile(maps, pixel_pct)))
 
     # ---------- save / load ----------
     def save(self, path: Path) -> None:

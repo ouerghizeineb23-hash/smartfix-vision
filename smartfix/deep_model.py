@@ -121,11 +121,14 @@ class DeepModel:
 
     # ---------- thresholds (on validation normals only) ----------
     def calibrate(self, val: np.ndarray, image_pct: float = 95.0,
-                  pixel_pct: float = 99.9) -> None:
+                  pixel_pct: float | None = None) -> None:
+        """Same rules as StatModel.calibrate (validation images only)."""
+        from .postprocess import pixel_threshold_from_val
         maps = self.anomaly_maps(val)
         scores = [self.image_score(m) for m in maps]
         self.image_threshold = float(np.percentile(scores, image_pct))
-        self.pixel_threshold = float(np.percentile(maps, pixel_pct))
+        self.pixel_threshold = (pixel_threshold_from_val(maps) if pixel_pct is None
+                                else float(np.percentile(maps, pixel_pct)))
 
     # ---------- save / load ----------
     def save(self, path: Path) -> None:

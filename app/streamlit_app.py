@@ -57,7 +57,7 @@ if page == "Inspection":
     uploaded = col_up.file_uploader("Importer une photo de la pièce",
                                     type=["png", "jpg", "jpeg", "bmp"])
     examples = test_examples()
-    if examples and col_ex.button("🎲 Exemple de test aléatoire", use_container_width=True):
+    if examples and col_ex.button("🎲 Exemple de test aléatoire", width="stretch"):
         st.session_state["example"] = str(random.choice(examples))
 
     image_bgr, name = None, None
@@ -91,11 +91,11 @@ if page == "Inspection":
     m4.metric("Temps de traitement", f"{r['time_ms']:.0f} ms")
 
     c1, c2, c3 = st.columns(3)
-    c1.image(bgr_to_rgb(image_bgr), caption="Image originale", use_container_width=True)
+    c1.image(bgr_to_rgb(image_bgr), caption="Image originale", width="stretch")
     c2.image(bgr_to_rgb(r["overlay"]), caption="Zones défectueuses (rouge)",
-             use_container_width=True)
+             width="stretch")
     c3.image(bgr_to_rgb(r["heatmap"]), caption="Carte d'anomalie",
-             use_container_width=True)
+             width="stretch")
 
 # ---------------- page: history ----------------
 else:
@@ -113,16 +113,25 @@ else:
     k3.metric("Anomalies", n - n_ok)
     k4.metric("Temps moyen", f"{df.time_ms.mean():.0f} ms")
 
+    # Fixed column order + semantic colours: green = conforme, red = anomalie
+    verdict_cols = ["conforme", "anomalie détectée"]
+    verdict_colors = ["#2E9E5B", "#D64545"]
+
     s1, s2 = st.columns(2)
     s1.subheader("Verdicts")
-    s1.bar_chart(df.verdict.value_counts())
+    counts = (df.verdict.value_counts().reindex(verdict_cols, fill_value=0)
+                .to_frame().T.assign(total="Total").set_index("total"))
+    s1.bar_chart(counts, color=verdict_colors, stack=False, x_label="",
+                 y_label="Nombre d'inspections", alt="Nombre d'inspections par verdict")
     s2.subheader("Inspections par jour")
-    per_day = (df.assign(jour=pd.to_datetime(df.timestamp).dt.date)
-                 .groupby(["jour", "verdict"]).size().unstack(fill_value=0))
-    s2.bar_chart(per_day)
+    per_day = (df.assign(jour=pd.to_datetime(df.timestamp).dt.strftime("%d/%m/%Y"))
+                 .groupby(["jour", "verdict"]).size().unstack(fill_value=0)
+                 .reindex(columns=verdict_cols, fill_value=0))   # day as text -> no hours on the axis
+    s2.bar_chart(per_day, color=verdict_colors, x_label="Jour",
+                 y_label="Nombre d'inspections", alt="Inspections par jour et par verdict")
 
     st.subheader("Toutes les inspections")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, hide_index=True)
     b1, b2 = st.columns([1, 5])
     b1.download_button("⬇️ Export CSV", df.to_csv(index=False).encode("utf-8"),
                        "historique.csv", "text/csv")

@@ -19,7 +19,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--category", default=CATEGORY)
     ap.add_argument("--image-pct", type=float, default=95.0)
-    ap.add_argument("--pixel-pct", type=float, default=99.9)
+    ap.add_argument("--pixel-pct", type=float, default=None,
+                    help="default: lowest threshold leaving a red zone on <= 5%% of normal val images")
     args = ap.parse_args()
 
     t0 = time.perf_counter()

@@ -20,6 +20,24 @@ def defect_mask(amap: np.ndarray, pixel_threshold: float, **clean_kwargs) -> np.
     return clean_mask(amap > pixel_threshold, **clean_kwargs)
 
 
+def pixel_threshold_from_val(val_maps: np.ndarray, max_zone_ratio: float = 0.05,
+                             min_area: int = 100) -> float:
+    """Lowest pixel threshold such that at most `max_zone_ratio` of the NORMAL
+    validation images still show a red zone after cleaning.
+
+    Same spirit as the image threshold (95th percentile -> ~5 % of normal parts
+    flagged): here, at most ~5 % of normal parts get a (false) red zone.
+    Uses validation images only, never the test set.
+    """
+    max_images = int(np.floor(max_zone_ratio * len(val_maps)))
+    candidates = np.percentile(val_maps, np.linspace(99.0, 100.0, 101))  # step 0.01
+    for thr in candidates:  # ascending -> first one that passes is the lowest
+        n_with_zone = sum(defect_mask(m, thr, min_area=min_area).any() for m in val_maps)
+        if n_with_zone <= max_images:
+            return float(thr)
+    return float(candidates[-1])
+
+
 def find_contours(mask: np.ndarray) -> list:
     contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL,
                                    cv2.CHAIN_APPROX_SIMPLE)
