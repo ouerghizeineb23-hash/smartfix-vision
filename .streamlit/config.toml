@@ -1,0 +1,61 @@
+# SmartFix Vision theme: industrial navy + teal accent, light and dark modes.
+# No web fonts on purpose: the app must look the same offline (presentation day).
+
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "10px"
+buttonRadius = "8px"
+headingFontWeights = [700, 650, 600, 600, 500, 500]
+metricValueFontWeight = 650
+linkUnderline = false
+paddingTop = "1.5rem"
+paddingBottom = "3rem"
+
+[theme.light]
+primaryColor = "#0D9488"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F6"
+textColor = "#0F172A"
+borderColor = "#D5DDE6"
+linkColor = "#0F766E"
+greenColor = "#16A34A"
+redColor = "#DC2626"
+orangeColor = "#EA580C"
+blueColor = "#2563EB"
+chartCategoricalColors = ["#F58518", "#4C78A8", "#0D9488", "#DC2626", "#16A34A", "#7C3AED"]
+dataframeHeaderBackgroundColor = "#E2E8F0"
+dataframeHeaderTextColor = "#0F172A"
+dataframeBorderColor = "#D5DDE6"
+
+[theme.dark]
+primaryColor = "#14B8A6"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#151F32"
+textColor = "#E2E8F0"
+borderColor = "#26344D"
+linkColor = "#5EEAD4"
+greenColor = "#22C55E"
+redColor = "#EF4444"
+orangeColor = "#FB923C"
+blueColor = "#60A5FA"
+chartCategoricalColors = ["#F58518", "#4C78A8", "#14B8A6", "#EF4444", "#22C55E", "#A78BFA"]
+dataframeHeaderBackgroundColor = "#151F32"
+dataframeHeaderTextColor = "#F1F5F9"
+dataframeBorderColor = "#26344D"
+
+[theme.light.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+borderColor = "#1E293B"
+primaryColor = "#14B8A6"
+linkColor = "#5EEAD4"
+
+[theme.dark.sidebar]
+backgroundColor = "#070C17"
+secondaryBackgroundColor = "#151F32"
+textColor = "#E2E8F0"
+borderColor = "#1C2940"
+primaryColor = "#14B8A6"
+linkColor = "#5EEAD4"
