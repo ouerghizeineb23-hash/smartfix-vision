@@ -41,8 +41,14 @@ with st.container(border=True):
 image_bgr, name = None, None
 test_dir = DATA_DIR / CATEGORY / "test"
 if uploaded is not None:
-    image_bgr = cv2.imdecode(np.frombuffer(uploaded.getvalue(), np.uint8), cv2.IMREAD_COLOR)
+    data = uploaded.getvalue()
+    image_bgr = (cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+                 if data else None)
     name = uploaded.name
+    if image_bgr is None:   # empty or corrupted file, or not really an image
+        st.error(f"Impossible de lire « {name} » comme une image. Importez une photo "
+                 "PNG, JPG ou BMP valide.", title="Fichier illisible", icon=":material/broken_image:")
+        st.stop()
 elif demo:
     path = test_dir / DEMO_IMAGES[demo]
     image_bgr, name = cv2.imread(str(path)), DEMO_IMAGES[demo]

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # project root
 
 import streamlit as st  # noqa: E402
 
-from common import ICON, LOGO, available_methods, get_inspector  # noqa: E402
+from common import ICON, LOGO, available_methods, get_inspector, warm_up  # noqa: E402
 from smartfix.config import CATEGORY  # noqa: E402
 from smartfix.pipeline import METHODS  # noqa: E402
 
@@ -56,4 +56,5 @@ with st.sidebar:
     st.caption(f"Jeu de données : MVTec AD · catégorie **{CATEGORY}**")
     st.caption("Seuils choisis sur la validation (95ᵉ percentile des pièces normales).")
 
+warm_up()   # once per server start: both models loaded, so switching method is instant
 page.run()

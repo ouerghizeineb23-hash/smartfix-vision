@@ -42,6 +42,19 @@ def get_inspector(method: str) -> Inspector:
     return Inspector.load(method=method)
 
 
+@st.cache_resource(show_spinner="Chargement des modèles…")
+def warm_up() -> bool:
+    """Load every trained model once and run one dummy inspection each, so the
+    first real inspection (and switching to Method B) is instant during a demo."""
+    import numpy as np
+    for m in available_methods():
+        try:
+            get_inspector(m).inspect_part(np.full((256, 256, 3), 255, np.uint8))
+        except FileNotFoundError:
+            pass
+    return True
+
+
 def inspector_or_stop(method: str) -> Inspector:
     try:
         return get_inspector(method)

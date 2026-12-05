@@ -1,6 +1,15 @@
 # SmartFix Vision theme: industrial navy + teal accent, light and dark modes.
 # No web fonts on purpose: the app must look the same offline (presentation day).
 
+[client]
+# Hide developer-only items (Deploy, Rerun, Clear cache); keeps the menu with
+# the theme switch and "Record a screencast".
+toolbarMode = "viewer"
+
+[browser]
+# No usage statistics sent: nothing leaves the laptop during the demo.
+gatherUsageStats = false
+
 [theme]
 showWidgetBorder = true
 showSidebarBorder = true

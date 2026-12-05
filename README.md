@@ -20,12 +20,21 @@ pip install -r requirements.txt
 2. Extract it so that you get `data/mvtec/bottle/train`, `test` and `ground_truth`.
 3. Check: `python scripts/check_setup.py`
 
+## Launch the demo
+
+Double-click **`lancer_demo.bat`** in the project folder. It checks the environment and the
+dataset, retrains the models only if they are missing, then opens the app in the browser
+(http://localhost:8501). The first page takes a few seconds while both models load; after
+that, switching between Method A and Method B is instant. The app works offline.
+
 ## Usage
 
 | Command | Purpose |
 |---|---|
 | `python scripts/check_setup.py` | Check the libraries and the dataset |
-| `streamlit run app/streamlit_app.py` | Launch the inspection app |
+| `python scripts/train_stat.py` / `train_deep.py` | Train Method A / Method B |
+| `python scripts/evaluate.py [--method deep]` | Evaluate on the test set (figures in `results/`) |
+| `streamlit run app/streamlit_app.py` | Launch the inspection app (run from the project folder) |
 
 ## Structure
 
