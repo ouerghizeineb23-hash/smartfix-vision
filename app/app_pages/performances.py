@@ -106,3 +106,49 @@ with tab_table:
              "pixel_threshold": "Seuil pixel"}
     table = pd.DataFrame({METHODS[m]: metrics[m] for m in res}).rename(index=names)
     st.dataframe(table.round(3), alt="Tableau complet des métriques")
+
+# --- adapting to a new product, and robustness to shooting conditions ---
+base = next(iter(res.values()))           # results/<category>/
+eff_dir, rob_dir = base / "data_efficiency", base / "robustness"
+if (eff_dir / "summary.csv").exists() or (rob_dir / "results.csv").exists():
+    st.subheader("Adaptation et robustesse", icon=":material/science:")
+    tab_eff, tab_rob = st.tabs([":material/photo_library: Nombre de photos nécessaires",
+                                ":material/wb_sunny: Robustesse aux conditions de prise de vue"])
+    with tab_eff:
+        if (eff_dir / "summary.csv").exists():
+            st.caption("Chaque méthode est entraînée avec seulement N bouteilles normales (5 tirages "
+                       "aléatoires par taille), seuils toujours choisis sur la validation, puis évaluée "
+                       "sur tout le jeu de test.")
+            s = pd.read_csv(eff_dir / "summary.csv")
+            wide = (s.assign(cell=lambda d: d.apply(
+                        lambda r: f"AUROC {r.auroc_mean:.3f} · {100 * r.recall_mean:.1f} %", axis=1))
+                     .pivot(index="n_train", columns="method", values="cell")
+                     .rename(columns={"A": "Méthode A", "B": "Méthode B"}))
+            wide.index.name = "Photos normales"
+            left, right = st.columns([2, 3], vertical_alignment="center")
+            left.dataframe(wide, alt="AUROC et défauts détectés selon le nombre de photos")
+            left.success("Avec **5 photos** seulement, la méthode B détecte déjà **97,5 %** des "
+                         "défauts : un nouveau produit s'apprend en quelques minutes.",
+                         icon=":material/bolt:")
+            right.image(str(eff_dir / "data_efficiency.png"), width="stretch",
+                        alt="Performance selon le nombre de photos d'apprentissage")
+        else:
+            st.caption("Lancez `python scripts/data_efficiency.py`.")
+    with tab_rob:
+        if (rob_dir / "results.csv").exists():
+            st.caption("Les modèles ne changent pas ; on modifie une seule condition à la fois sur les "
+                       "images de test. « 76 % » de décisions correctes = tout est rejeté "
+                       "(les 20 bonnes pièces deviennent des fausses alarmes).")
+            st.image(str(rob_dir / "robustness.png"), width="stretch",
+                     alt="Décisions correctes et fausses alarmes selon chaque changement")
+            st.image(str(rob_dir / "examples.png"), width="stretch",
+                     alt="Exemples des changements appliqués à une bouteille")
+            a, b = st.columns(2)
+            a.warning("**Méthode A** : très sensible à la lumière (−15 %), à la teinte (5 %) et à la "
+                      "position (2 à 4 pixels). Elle exige un éclairage et une caméra fixes.",
+                      icon=":material/light_mode:")
+            b.info("**Méthode B** : supporte ±30 % de lumière, les teintes et 8 pixels de décalage, "
+                   "mais a besoin d'images nettes (sensible au flou et au bruit).",
+                   icon=":material/center_focus_strong:")
+        else:
+            st.caption("Lancez `python scripts/robustness.py`.")

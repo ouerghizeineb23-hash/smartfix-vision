@@ -30,6 +30,7 @@
 - [Données](#données)
 - [Installation et lancement](#installation-et-lancement)
 - [Analyse des erreurs](#analyse-des-erreurs)
+- [Adaptation et robustesse](#adaptation-et-robustesse)
 - [Limites et perspectives](#limites-et-perspectives)
 - [Structure du projet](#structure-du-projet)
 - [Équipe et références](#équipe-et-références)
@@ -186,6 +187,8 @@ Double-cliquer sur **`lancer_demo.bat`**. Le script vérifie l'environnement et 
 | `python scripts\evaluate.py` | évaluer la méthode A (figures dans `results/bottle/`) |
 | `python scripts\evaluate.py --method deep` | évaluer la méthode B et produire le tableau comparatif |
 | `python scripts\error_analysis.py` | analyser les erreurs des deux méthodes |
+| `python scripts\data_efficiency.py` | mesurer combien de photos chaque méthode nécessite |
+| `python scripts\robustness.py` | tester la robustesse aux conditions de prise de vue |
 | `streamlit run app\streamlit_app.py` | lancer l'application (depuis le dossier du projet) |
 
 ---
@@ -202,6 +205,52 @@ Sur 83 images de test, il y a 7 erreurs au total, et **aucune image n'est ratée
 </p>
 
 Toutes les erreurs, avec l'image, la vérité terrain et les cartes des deux méthodes : [`results/bottle/errors/errors_gallery.png`](results/bottle/errors/errors_gallery.png).
+
+---
+
+## Adaptation et robustesse
+
+### Combien de photos pour apprendre un nouveau produit ?
+
+En usine, chaque ligne produit un modèle de bouteille précis : le système est entraîné sur ce modèle, et toute différence est rejetée. Pour un nouveau produit, il faut le ré-entraîner. Combien de photos faut-il ? Chaque méthode a été entraînée avec seulement N bouteilles normales (5 tirages aléatoires par taille), seuils toujours choisis sur la validation :
+
+| Photos normales | Méthode A : AUROC · défauts détectés | Méthode B : AUROC · défauts détectés |
+|:---:|:---:|:---:|
+| 5 | 0,949 · 72 % | **0,995 · 97,5 %** |
+| 10 | 0,964 · 82 % | **0,997 · 98,7 %** |
+| 20 | 0,975 · 89 % | 0,998 · 99,4 % |
+| 50 | 0,980 · 88 % | 1,000 · 100 % |
+| 167 | 0,980 · 90,5 % | 1,000 · 100 % |
+
+> **Avec seulement 5 photos de bouteilles normales, la méthode B détecte déjà 97,5 % des défauts** : le réseau pré-entraîné sait déjà « voir » les formes. Un nouveau produit peut être appris en quelques minutes, sans jamais collecter de défauts. La méthode A a besoin d'environ 20 photos pour se stabiliser.
+
+<p align="center">
+  <img src="results/bottle/data_efficiency/data_efficiency.png" alt="Performance selon le nombre de photos d'apprentissage" width="900">
+</p>
+
+### Que se passe-t-il si les conditions de prise de vue changent ?
+
+Les modèles restent identiques ; on modifie une seule condition à la fois sur les images de test (luminosité, contraste, teinte, flou, bruit, décalage, rotation) :
+
+| Changement | Méthode A tient jusqu'à… | Méthode B tient jusqu'à… |
+|---|---|---|
+| Luminosité | casse dès −15 % | **±30 %** |
+| Teinte jaune (moins de bleu) | casse dès −5 % | **−20 %** |
+| Contraste | casse dès ±20 % | ±20 % |
+| Décalage de la pièce | casse dès 2 à 4 pixels | **8 pixels** |
+| Rotation | **20°** (bouteille ronde) | 10° |
+| Flou | **σ = 2** | casse dès σ = 1 |
+| Bruit | σ = 0,02 | casse dès σ = 0,02 |
+
+- La **méthode A** compare chaque pixel à sa couleur et à sa place habituelles : une lumière un peu plus faible ou une pièce décalée de 2 pixels la font tout rejeter.
+- La **méthode B** compare des textures : elle supporte les changements d'éclairage et de position, mais elle a besoin d'images **nettes**.
+- Conclusion : le système doit être utilisé avec un **éclairage contrôlé et une caméra fixe et nette**, comme sur un vrai poste de contrôle. C'est aussi pourquoi une photo prise au téléphone ou trouvée sur internet est rejetée.
+
+<p align="center">
+  <img src="results/bottle/robustness/robustness.png" alt="Décisions correctes et fausses alarmes selon chaque changement de conditions" width="900">
+</p>
+
+Scripts : `python scripts\data_efficiency.py` et `python scripts\robustness.py`.
 
 ---
 
