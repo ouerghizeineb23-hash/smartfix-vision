@@ -1,0 +1,3 @@
+group,defect_px,z_mean_in_defect,brightness_change,colour_change,ratio_A,ratio_B
+détectés par A,4904.0,2.904,0.091,0.04,2.006,2.203
+manqués par A,1224.5,1.395,0.051,0.02,0.702,1.546

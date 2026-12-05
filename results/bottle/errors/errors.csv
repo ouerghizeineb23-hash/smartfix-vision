@@ -1,0 +1,8 @@
+file,type,label,defect_px,defect_vs_topk,z_mean_in_defect,brightness_change,colour_change,score_A,ratio_A,pred_A,peak_in_defect_A,score_B,ratio_B,pred_B,peak_in_defect_B,error_A,error_B
+broken_small/000.png,broken_small,1,582,0.89,2.263,0.11,0.028,1.898,0.68,0,True,2.657,1.638,1,True,défaut manqué,
+broken_small/005.png,broken_small,1,993,1.52,1.58,0.076,0.026,2.016,0.722,0,True,3.381,2.085,1,True,défaut manqué,
+broken_small/015.png,broken_small,1,1098,1.68,1.738,0.057,0.034,2.4,0.86,0,False,3.102,1.913,1,True,défaut manqué,
+contamination/003.png,contamination,1,1720,2.63,1.21,0.046,0.014,2.646,0.948,0,False,2.031,1.252,1,True,défaut manqué,
+contamination/004.png,contamination,1,1351,2.06,1.067,0.044,0.014,1.806,0.647,0,False,2.356,1.453,1,True,défaut manqué,
+contamination/019.png,contamination,1,2179,3.33,1.053,0.041,0.014,1.903,0.682,0,False,2.1,1.295,1,True,défaut manqué,
+good/015.png,good,0,0,,,,,1.461,0.524,0,,1.631,1.006,1,,,fausse alarme
